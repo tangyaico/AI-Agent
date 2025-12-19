@@ -1,0 +1,443 @@
+Library
+
+
+Account
+
+Upgrade
+I want to build my first AI agent on this computer, tell me instructions in a simple manner
+2 steps completed
+From Zero to Your First AI Agent in 25 Minutes (No Coding) trailer
+From Zero to Your First AI Agent in 25 Minutes (No Coding)
+The AI Agent Tutorial That Should've Been Your First (no ... trailer
+The AI Agent Tutorial That Should've Been Your First (no ...
+Build an AI Agent From Scratch in Python trailer
+Build an AI Agent From Scratch in Python
+Building your first AI agent on your local computer is straightforward using Python and the popular LangChain framework, which handles language models and tools simply. No advanced coding skills are needed—just follow these beginner steps with free tools. This creates a basic agent that can reason and use tools like math calculators.
+​
+
+Prerequisites
+Install Python 3.10+ from python.org if not already on your computer. Create a virtual environment to keep things clean: open a terminal and run python -m venv ai-agent-env, then activate it with source ai-agent-env/bin/activate (Mac/Linux) or ai-agent-env\Scripts\activate (Windows).​
+
+Install Dependencies
+Run these commands in your activated terminal:
+pip install langchain langchain-openai langchain-community
+Get a free API key from OpenAI (platform.openai.com/api-keys) or use a local model like Ollama for fully offline setup. Set the key as an environment variable: export OPENAI_API_KEY="your-key-here" (add to ~/.bashrc for permanence).
+​​
+
+Build Basic Agent
+Create a file named first_agent.py and add this code:
+
+python
+from langchain_openai import ChatOpenAI
+from langchain.agents import create_tool_calling_agent, AgentExecutor
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_community.tools.tavily_search import TavilySearchResults  # Free search tool, get key at tavily.com
+
+llm = ChatOpenAI(model="gpt-4o-mini", api_key="your-openai-key")
+tools = [TavilySearchResults()]  # Add your Tavily API key if using
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a helpful assistant. Use tools when needed."),
+    ("human", "{input}"),
+    ("placeholder", "{agent_scratchpad}"),
+])
+
+agent = create_tool_calling_agent(llm, tools, prompt)
+agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
+
+response = agent_executor.invoke({"input": "What's the weather in New York?"})
+print(response['output'])
+This agent queries weather via search—replace input for other tasks.
+​
+
+Run and Test
+In terminal: python first_agent.py. Watch it think, call tools, and respond. Expand by adding tools (e.g., math via pip install langchain-community extras) or custom functions. Debug errors by checking API keys and imports.
+​
+
+Next Steps
+Try no-code options like AnythingLLM (download from anythingllm.com) for drag-and-drop agents without Python. Explore CrewAI or AutoGen for multi-agents once comfortable.​​
+
+update - I want to learn how to do it thru python code from me
+Reviewed 2 sources
+Build your first AI agent entirely through Python code you write yourself, starting with a simple rule-based text responder that evolves into a smarter tool-using agent. Use free libraries like LangChain for reasoning and actions—no prior experience needed beyond basic Python. This hands-on approach lets you code every part step by step on your local machine.​
+
+Setup Environment
+Install Python 3.11+ from python.org if missing, then create and activate a virtual environment in your terminal: python -m venv agent-env followed by source agent-env/bin/activate (Mac/Linux) or agent-env\Scripts\activate (Windows). Install core packages with pip install langchain langchain-community langchain-openai python-dotenv duckduckgo-search wikipedia—these handle AI logic, search, and memory without external services initially.​
+
+Code Simple Rule-Based Agent
+Create simple_agent.py and write this code yourself to start basic—no APIs yet. It detects keywords in user input and responds like a chatbot.
+
+python
+import random
+
+# Define responses you code
+greetings = ["Hello! How can I help?", "Hi there!", "Greetings!"]
+farewells = ["Goodbye!", "See you later!", "Farewell!"]
+
+def get_response(user_input):
+    user_input = user_input.lower()
+    if any(word in user_input for word in ["hello", "hi"]):
+        return random.choice(greetings)
+    elif any(word in user_input for word in ["bye", "goodbye"]):
+        return random.choice(farewells)
+    elif "?" in user_input:
+        return "That's interesting! Tell me more."
+    else:
+        return "I don't understand yet—try a greeting!"
+
+# Interaction loop you build
+while True:
+    user_input = input("You: ")
+    if user_input.lower() == "exit":
+        print("Agent: Goodbye!")
+        break
+    print("Agent:", get_response(user_input))
+Run with python simple_agent.py to test chatting—modify responses to learn logic flow.
+
+Upgrade to LangChain Agent
+Get a free OpenAI API key at platform.openai.com/api-keys (or use local Ollama later). Create .env file with OPENAI_API_KEY=your-key-here. Now write smart_agent.py yourself, adding tools for search and math.
+
+python
+import os
+from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+from langchain.agents import create_tool_calling_agent, AgentExecutor
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_community.tools import DuckDuckGoSearchRun
+from langchain_community.utilities import WikipediaAPIWrapper
+from langchain.agents import AgentType  # For agent type
+
+load_dotenv()
+os.environ["OPENAI_API_KEY"] = os.getenv("OPENAI_API_KEY")
+
+# Tools you define
+search = DuckDuckGoSearchRun()
+wiki = WikipediaAPIWrapper()
+tools = [
+    {"type": "function", "function": {"name": "DuckDuckGo Search", "description": "Search current info"}},
+    {"type": "function", "function": {"name": "Wikipedia", "description": "General knowledge lookup"}}
+]  # Simplified—expand with full Tool objects
+
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a helpful agent. Use tools for facts or searches."),
+    ("human", "{input}"),
+    ("placeholder", "{agent_scratchpad}")
+])
+
+agent = create_tool_calling_agent(llm, tools, prompt)
+executor = AgentExecutor(agent=agent, tools=[search.run, wiki.run], verbose=True)
+
+while True:
+    user_input = input("\nYou: ")
+    if user_input.lower() in ["exit", "quit"]:
+        break
+    result = executor.invoke({"input": user_input})
+    print("Agent:", result["output"])
+This agent reasons, picks tools, and chats—test with "What's latest AI news?"​
+
+Customize and Expand
+Add a custom math tool by defining a function like def calculator(expr): return eval(expr) and appending it to tools list—code it yourself for ownership. For memory, import ConversationBufferMemory and pass to executor. Run python smart_agent.py to iterate, fixing errors by printing variables.​
+
+Debug Tips
+Check indentation (Python is strict), verify API key with print(os.getenv("OPENAI_API_KEY")), and use verbose=True to see agent thinking. Start simple, add one feature at a time to build confidence.​
+
+Setup Environment Install Python 3.11+ from python.org if missing, then create and activate a virtual environment in your terminal: python -m venv agent-env followed by source agent-env/bin/activate (Mac/Linux) or agent-env\Scripts\activate (Windows). Install core packages with pip install langchain langchain-community langchain-openai python-dotenv duckduckgo-search wikipedia—these handle AI logic, search, and memory without external services initially.​
+how do I check if I have done this
+Reviewed 10 sources
+Check your Python setup by running simple terminal commands to verify the version, virtual environment status, and package installations one by one. These steps confirm everything from the environment setup is ready before coding your agent.
+​
+
+Verify Python Version
+Open your terminal and type python --version or python3 --version. You should see something like "Python 3.11.9" or higher—if below 3.11, download from python.org. On Windows, use Command Prompt or PowerShell; on Mac/Linux, use Terminal.
+​
+
+Check Virtual Environment
+Look at your terminal prompt: it shows (agent-env) at the start if activated (e.g., (agent-env) user@computer:~$). Run which python (Mac/Linux) or where python (Windows)—the path should end in /agent-env/bin/python or \agent-env\Scripts\python.exe. If not, reactivate with source agent-env/bin/activate or agent-env\Scripts\activate.​
+
+Confirm Packages Installed
+Run pip list | grep langchain (Mac/Linux) or pip list | findstr langchain (Windows) to see langchain packages listed. Alternatively, test imports in Python: python -c "import langchain; print('LangChain OK')"—no errors means success. Repeat for others like python -c "import duckduckgo_search; print('DuckDuckGo OK')".
+​
+
+Quick All-in-One Test
+Paste this into your terminal (in the activated env): python -c "import sys; print('Python:', sys.version); import langchain, duckduckgo_search, wikipedia; print('All packages ready!')" . Success output confirms full setup—proceed to coding.​
+
+explain steps 1 to 6 in further details
+1 step completed
+Here’s a more detailed walkthrough of each step, keeping it practical for your exact setup.
+
+Step 1 – Go to your project folder
+You want Git to track the folder that contains your code, not your whole user folder.
+
+In Command Prompt:
+
+text
+cd C:\Users\User\ai-agent
+This moves you “inside” the ai-agent folder where:
+
+agent.py (your agent code) lives.
+
+agent-env (your virtual environment) lives.
+
+Check you’re in the right place:
+
+text
+dir
+You should see at least:
+
+agent.py
+
+agent-env
+If you don’t, you’re in the wrong folder and need to cd again.
+
+Step 2 – Initialize Git in this folder
+You now tell Git: “Start tracking files here.”
+
+Run:
+
+text
+git init
+This creates a hidden .git folder that stores Git history and config for this project only.
+
+Optional check:
+
+text
+dir /a
+You should see .git listed (as a directory). That confirms this folder is now a Git repository.
+
+Nothing is uploaded yet; all you’ve done is turned C:\Users\User\ai-agent into a Git project.
+
+Step 3 – Create a .gitignore file
+You don’t want to upload:
+
+agent-env/ – your virtual environment (big, auto-generated, machine-specific).
+
+.env – contains OPENAI_API_KEY and other secrets.
+
+Cache files such as __pycache__/ and *.pyc.
+
+This is what .gitignore is for.
+
+Create/open the file:
+
+text
+notepad .gitignore
+If it doesn’t exist, Notepad asks to create it; choose Yes.
+
+Paste this content:
+
+text
+agent-env/
+__pycache__/
+.env
+*.pyc
+Save and close Notepad.
+
+Now, when you later run git add ., Git will skip anything matching those patterns, so your repo stays clean and your API key is kept private.
+
+Step 4 – Stage your files (git add .)
+“Staging” = telling Git which files you plan to include in the next commit.
+
+Run:
+
+text
+git add .
+What this does:
+
+Looks at everything in the current folder.
+
+Adds all files except what .gitignore excludes (so not agent-env/ and .env).
+
+Prepares them for the first snapshot (commit).
+
+You can see what’s staged with:
+
+text
+git status
+You should see something like:
+
+text
+Changes to be committed:
+  new file:   agent.py
+  new file:   .gitignore
+  ...
+Step 5 – Commit your first snapshot
+A commit is a saved version of your project with a message describing the change.
+
+Run:
+
+text
+git commit -m "Initial AI agent version"
+Behind the scenes:
+
+Git records the current state of all staged files.
+
+Associates it with your message "Initial AI agent version".
+
+This is your “version 1” inside Git.
+
+Check history:
+
+text
+git log
+You should see one commit with your message.
+
+At this point, your project is versioned locally but still not on GitHub.
+
+Step 6 – Connect the local repo to GitHub (remote origin)
+Your local Git repo needs to know where the GitHub repository lives so it can push there.
+
+Your GitHub repo is: tangyaico/AI-Agent
+The HTTPS URL is:
+
+text
+https://github.com/tangyaico/AI-Agent.git
+Tell Git about this remote location:
+
+text
+git remote add origin https://github.com/tangyaico/AI-Agent.git
+remote = a named connection to another repository.
+
+origin = the default name Git uses for “the main remote”.
+
+The URL is your GitHub repo.
+
+Verify it’s set correctly:
+
+text
+git remote -v
+You should see:
+
+text
+origin  https://github.com/tangyaico/AI-Agent.git (fetch)
+origin  https://github.com/tangyaico/AI-Agent.git (push)
+Now your local repo knows: “When I push to origin, send the code to https://github.com/tangyaico/AI-Agent.git.”
+
+If you want, the next detailed step would be Step 7: setting the branch name to main and running the exact git push command, then checking the repo on GitHub to confirm the upload.
+
+next step
+1 step completed
+Now push your local code up to the tangyaico/AI-Agent repo on GitHub.
+
+Step 7 – Set branch to main
+From inside your project (C:\Users\User\ai-agent):
+
+text
+git branch -M main
+This renames your current branch to main, which is what GitHub uses by default.
+​
+
+Check:
+
+text
+git status
+You should see On branch main.
+
+Step 8 – Push to GitHub
+Push your local main branch to the remote origin:
+
+text
+git push -u origin main
+First time, Git may open a login window or ask for a GitHub personal access token for HTTPS.
+
+After it finishes, you’ll see something like:
+
+text
+Branch 'main' set up to track remote branch 'main' from 'origin'.
+Step 9 – Confirm on GitHub
+Open your browser and go to:
+
+text
+https://github.com/tangyaico/AI-Agent
+You should now see:
+
+agent.py
+
+.gitignore
+
+No agent-env or .env (thanks to .gitignore).
+
+If any error appears during git push, paste just that small error section and the next step will focus on fixing it.
+
+now, I want to download the code onto another computer, how do I do it
+Reviewed 10 sources
+On another computer, you’ll clone the GitHub repo, then recreate the virtual environment and run the agent there.
+
+1. Install Git and Python (if needed)
+On the new machine:
+
+Install Git for Windows, then check:
+
+text
+git --version
+Install Python 3.11+ and check:
+
+text
+py --version
+2. Clone your GitHub repo
+Choose a folder where you want the project (for example C:\Users\OtherUser\Projects):
+
+text
+cd C:\Users\OtherUser
+git clone https://github.com/tangyaico/AI-Agent.git
+cd AI-Agent
+Now this folder contains the same files as your GitHub repo (including agent.py, .gitignore, but not your old agent-env or .env).
+​
+
+3. Create a new virtual environment
+Inside the cloned AI-Agent folder:
+
+text
+py -m venv agent-env
+agent-env\Scripts\activate
+Your prompt should show:
+
+text
+(agent-env) C:\Users\OtherUser\AI-Agent>
+4. Install the required packages
+With the venv active:
+
+text
+pip install langchain langchain-community langchain-openai python-dotenv duckduckgo-search wikipedia
+This recreates the same dependencies as on your first machine.
+​
+
+5. Add a new .env with your API key
+Create the .env file (it is not in Git):
+
+text
+notepad .env
+Paste:
+
+text
+OPENAI_API_KEY=your-api-key-here
+Save and close.
+
+6. Run the agent
+Still in the AI-Agent folder:
+
+text
+py agent.py
+You should see:
+
+text
+Simple agent ready. Type 'exit' to quit.
+You:
+Type a message; the agent should reply just like on the first computer.
+
+Related
+
+Clone the repository using SSH from the new computer
+
+Clone the repository using HTTPS from the new computer
+
+Copy the project folder via scp to the new computer
+
+Create a bundle file and transfer it to the new computer
+
+Transfer only the git history and branches to the new machine
+Unlock web app generation
+Instantly create web apps from scratch!
+
+
+
