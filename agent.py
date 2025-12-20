@@ -2,7 +2,7 @@ from dotenv import load_dotenv
 import os
 
 from langchain_openai import ChatOpenAI
-from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 
 # Load environment variables (OPENAI_API_KEY from .env)
 load_dotenv()
@@ -18,7 +18,9 @@ POKER_SYSTEM_PROMPT = (
     "Avoid encouraging real-money gambling; focus on strategy, theory, and responsible play."
 )
 
-print("\n I am a Texas Hold'em poker strategy coach. Please ask me anything and I will help you WIN! Type 'exit' to quit.")
+print("Poker agent with memory. Type 'exit' to quit.")  # <-- optional new line
+
+history = []  # <-- NEW: global history list for this session
 
 while True:
     user_text = input("\nQUESTION?: ")
@@ -26,11 +28,15 @@ while True:
     if user_text.lower() == "exit":
         print("Agent: Goodbye!")
         break
-
-    messages = [
-        SystemMessage(content=POKER_SYSTEM_PROMPT),
-        HumanMessage(content=user_text),
+ 
+    # NEW: build messages from system + history + new user
+    messages = [SystemMessage(content=POKER_SYSTEM_PROMPT)] + history + [
+        HumanMessage(content=user_text)
     ]
 
     ai_message = llm.invoke(messages)
     print("Agent:", ai_message.content)
+
+    # NEW: append this turn to history
+    history.append(HumanMessage(content=user_text))
+    history.append(AIMessage(content=ai_message.content))
